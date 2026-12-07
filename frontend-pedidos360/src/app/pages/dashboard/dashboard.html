@@ -45,7 +45,6 @@
     <section class="modules-grid">
 
       <!-- PEDIDOS -->
-
       <a
         routerLink="/orders"
         class="module-card">
@@ -75,7 +74,6 @@
 
 
       <!-- CATÁLOGO -->
-
       <a
         routerLink="/catalog"
         class="module-card">
@@ -104,38 +102,39 @@
       </a>
 
 
-      <!-- REPORTES -->
+      <!-- REPORTES (Solo ADMIN / OPERADOR) -->
+      @if (hasAnyRole('ADMIN', 'OPERADOR')) {
+        <a
+          routerLink="/reports"
+          class="module-card">
 
-      <a
-        routerLink="/reports"
-        class="module-card">
-
-        <div class="module-icon reports-icon">
-          📊
-        </div>
-
-        <div class="module-content">
-          <div class="module-title">
-            <h3>Reportes</h3>
-            <span class="available-badge">Disponible</span>
+          <div class="module-icon reports-icon">
+            📊
           </div>
 
-          <p>
-            Consulta indicadores, estados activos y tiempos
-            de procesamiento de los pedidos.
-          </p>
+          <div class="module-content">
+            <div class="module-title">
+              <h3>Reportes</h3>
+              <span class="available-badge">Disponible</span>
+            </div>
 
-          <div class="module-footer">
-            <span>ms-pedidos360-report</span>
-            <strong>→</strong>
+            <p>
+              Consulta indicadores, estados activos y tiempos
+              de procesamiento de los pedidos.
+            </p>
+
+            <div class="module-footer">
+              <span>ms-pedidos360-report</span>
+              <strong>→</strong>
+            </div>
           </div>
-        </div>
 
-      </a>
+        </a>
+      }
 
 
-      <!-- AUDITORÍA -->
-      @if (user()?.roles?.includes('ADMIN') || user()?.roles?.includes('AUDITOR')) {
+      <!-- AUDITORÍA (Solo ADMIN / AUDITOR) -->
+      @if (hasAnyRole('ADMIN', 'AUDITOR')) {
         <a
           routerLink="/audit"
           class="module-card">
@@ -165,34 +164,35 @@
       }
 
 
-      <!-- KAFKA ADMIN -->
+      <!-- KAFKA ADMIN (Solo ADMIN) -->
+      @if (hasAnyRole('ADMIN')) {
+        <a
+          routerLink="/kafka-admin"
+          class="module-card">
 
-      <a
-        routerLink="/kafka-admin"
-        class="module-card">
-
-        <div class="module-icon audit-icon">
-          ⚡
-        </div>
-
-        <div class="module-content">
-          <div class="module-title">
-            <h3>Kafka Admin</h3>
-            <span class="available-badge">Disponible</span>
+          <div class="module-icon audit-icon">
+            ⚡
           </div>
 
-          <p>
-            Administra tópicos, particiones, consumer groups y
-            publicación de eventos en el clúster Kafka.
-          </p>
+          <div class="module-content">
+            <div class="module-title">
+              <h3>Kafka Admin</h3>
+              <span class="available-badge">Disponible</span>
+            </div>
 
-          <div class="module-footer">
-            <span>ms-pedidos360-kafka-admin</span>
-            <strong>→</strong>
+            <p>
+              Administra tópicos, particiones, consumer groups y
+              publicación de eventos en el clúster Kafka.
+            </p>
+
+            <div class="module-footer">
+              <span>ms-pedidos360-kafka-admin</span>
+              <strong>→</strong>
+            </div>
           </div>
-        </div>
 
-      </a>
+        </a>
+      }
 
     </section>
 
