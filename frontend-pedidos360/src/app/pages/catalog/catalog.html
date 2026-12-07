@@ -10,12 +10,14 @@
 
       <div class="topbar-right">
         <span class="role-badge">
-          {{ isAdmin() ? '🛡️ Modo Administrador' : '🛍️ Modo Cliente' }}
+          {{ isAdmin() ? '🛡️ Modo Administrador' : (isAuditor() ? '🔍 Modo Auditor' : '🛍️ Modo Cliente') }}
         </span>
 
-        <button type="button" class="cart-toggle-btn" (click)="cartOpen.set(!cartOpen())">
-          🛒 Carrito ({{ cartTotalItems() }}) · ${{ cartTotalAmount().toLocaleString('es-CL') }}
-        </button>
+        @if (!isAuditor()) {
+          <button type="button" class="cart-toggle-btn" (click)="cartOpen.set(!cartOpen())">
+            🛒 Carrito ({{ cartTotalItems() }}) · ${{ cartTotalAmount().toLocaleString('es-CL') }}
+          </button>
+        }
       </div>
     </div>
 
@@ -27,7 +29,9 @@
         <p>
           {{ isAdmin()
             ? 'Administra el inventario, precios y disponibilidad de los productos.'
-            : 'Agrega productos a tu carrito de compras, finaliza tu pedido y obtén tu ID de boleta.' }}
+            : (isAuditor()
+              ? 'Vista de auditoría en solo lectura de productos, precios y disponibilidad.'
+              : 'Agrega productos a tu carrito de compras, finaliza tu pedido y obtén tu ID de boleta.') }}
         </p>
       </div>
 
@@ -201,7 +205,8 @@
                 </span>
               </div>
 
-              <!-- AGREGAR AL CARRITO (PARA TODOS LOS USUARIOS) -->
+              <!-- AGREGAR AL CARRITO (EXCEPTO AUDITOR) -->
+              @if (!isAuditor()) {
               <div class="order-box">
                 <div class="qty-row">
                   <span class="qty-label">
@@ -247,6 +252,7 @@
                   }
                 </button>
               </div>
+              }
 
               <!-- PANEL ADMINISTRADOR -->
               @if (isAdmin()) {

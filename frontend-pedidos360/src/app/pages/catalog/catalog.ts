@@ -44,6 +44,7 @@ export class Catalog implements OnInit {
   orderQuantities: Record<number, number> = {};
 
   isAdmin = signal(false);
+  isAuditor = signal(false);
   showCreateForm = signal(false);
   editingProductId = signal<number | null>(null);
 
@@ -76,6 +77,7 @@ export class Catalog implements OnInit {
       next: (user) => {
         const normalizedRoles = (user.roles || []).map(r => r.toUpperCase());
         this.isAdmin.set(normalizedRoles.some(r => r.includes('ADMIN')));
+        this.isAuditor.set(normalizedRoles.some(r => r.includes('AUDITOR')));
       },
       error: (err) => console.error('No fue posible obtener los roles:', err)
     });
