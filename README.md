@@ -150,9 +150,9 @@ Aplicación web SPA desarrollada en Angular con autenticación OAuth2 / OpenID C
 
 | Rol | Usuario / Correo | Contraseña | Permisos |
 | :--- | :--- | :--- | :--- |
-| **`ADMIN`** | `Prueba1@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.2026` | Acceso completo a todas las vistas y consolas |
-| **`Cliente`** | `Prueba2@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.2026` | Creación y consulta de pedidos propios |
-| **`Auditor`** | `Prueba3@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.2026` | Consulta de trazabilidad y auditoría |
+| **`ADMIN`** | `Prueba1@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.20260` | Acceso completo a todas las vistas y consolas |
+| **`Cliente`** | `Prueba2@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.20260` | Creación y consulta de pedidos propios |
+| **`Auditor`** | `Prueba3@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.20260` | Consulta de trazabilidad y auditoría |
 
 ## Comandos de Compilación y Ejecución
 
