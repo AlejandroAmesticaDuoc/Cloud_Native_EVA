@@ -9,6 +9,16 @@ Arquitectura distribuida de microservicios para la gestión de pedidos, catálog
 * **Kafka UI (`ec2-kafka`):** `http://<IP_EC2_KAFKA>:8090`
 * **Mailpit SMTP Web UI (`ec2-apps`):** `http://localhost:8025`
 
+## Credenciales de Prueba (Microsoft Entra ID / IDaaS)
+
+Para evaluar el flujo de autenticación OAuth2/OIDC y el control de acceso basado en roles (RBAC), utilice cualquiera de las siguientes cuentas habilitadas en el tenant de Microsoft Entra ID:
+
+| Rol | Usuario / Correo | Contraseña | Permisos |
+| :--- | :--- | :--- | :--- |
+| **`ADMIN`** | `Prueba1@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.2026` | Acceso completo (Catálogo, Pedidos, Reportes, Auditoría, Kafka y RabbitMQ) |
+| **`Cliente`** | `Prueba2@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.2026` | Creación y seguimiento de pedidos propios (sin acceso a Auditoría) |
+| **`Auditor`** | `Prueba3@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.2026` | Consulta de trazabilidad y eventos inmutables de auditoría |
+
 ## Tabla de Servicios y Puertos
 
 | Nodo / Instancia | Servicio / Contenedor | Puerto(s) | Descripción |
@@ -128,13 +138,21 @@ docker compose -p apps \
   -f compose.kafka-admin.yml down
 ```# Pedidos360 — Frontend Angular
 
-Aplicación web SPA desarrollada en Angular con autenticación OAuth2 / OpenID Connect mediante **Microsoft Entra ID (MSAL)** y control de acceso basado en roles (`ADMIN`, `OPERADOR`, `CLIENTE`, `AUDITOR`).
+Aplicación web SPA desarrollada en Angular con autenticación OAuth2 / OpenID Connect mediante **Microsoft Entra ID (MSAL)** y control de acceso basado en roles (`ADMIN`, `Cliente`, `Auditor`).
 
 ## URLs y Puertos
 
 * **URL Pública (Ngrok):** `https://debating-shininess-manned.ngrok-free.dev`
 * **Servidor Local de Desarrollo (`ng serve`):** `http://localhost:4200`
 * **Contenedor Nginx Producción (`pedidos360-frontend`):** Puertos `80` (HTTP) y `443` (HTTPS), con proxy inverso `/api/` hacia `http://bff:8080`.
+
+## Credenciales de Prueba (Microsoft Entra ID / IDaaS)
+
+| Rol | Usuario / Correo | Contraseña | Permisos |
+| :--- | :--- | :--- | :--- |
+| **`ADMIN`** | `Prueba1@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.2026` | Acceso completo a todas las vistas y consolas |
+| **`Cliente`** | `Prueba2@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.2026` | Creación y consulta de pedidos propios |
+| **`Auditor`** | `Prueba3@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.2026` | Consulta de trazabilidad y auditoría |
 
 ## Comandos de Compilación y Ejecución
 
