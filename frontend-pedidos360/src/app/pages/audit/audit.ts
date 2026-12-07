@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 
 import { AuditApiService } from '../../core/services/audit-api.service';
+import { environment } from '../../../environments/environment';
 import { AuditRecord } from '../../core/models/audit.model';
 
 @Component({
@@ -51,10 +52,10 @@ export class Audit implements OnInit, OnDestroy {
 
   loadRealtimeTelemetry(): void {
     forkJoin({
-      queues: this.http.get<any>('/api/v1/mq-admin/queues').pipe(catchError(() => of(null))),
-      dlqs: this.http.get<any>('/api/v1/mq-admin/dead-letter-queues').pipe(catchError(() => of(null))),
-      topics: this.http.get<any>('/api/v1/kafka-admin/topics').pipe(catchError(() => of(null))),
-      groups: this.http.get<any>('/api/v1/kafka-admin/consumer-groups').pipe(catchError(() => of(null)))
+      queues: this.http.get<any>(`${environment.api.baseUrl}/mq-admin/queues`).pipe(catchError(() => of(null))),
+      dlqs: this.http.get<any>(`${environment.api.baseUrl}/mq-admin/dead-letter-queues`).pipe(catchError(() => of(null))),
+      topics: this.http.get<any>(`${environment.api.baseUrl}/kafka-admin/topics`).pipe(catchError(() => of(null))),
+      groups: this.http.get<any>(`${environment.api.baseUrl}/kafka-admin/consumer-groups`).pipe(catchError(() => of(null)))
     }).subscribe(({ queues, dlqs, topics, groups }) => {
       this.mqAdminOnline.set(queues !== null || dlqs !== null);
       this.kafkaAdminOnline.set(topics !== null || groups !== null);
