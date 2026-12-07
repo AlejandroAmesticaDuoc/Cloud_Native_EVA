@@ -4,6 +4,7 @@ import { Login } from './pages/login/login';
 import { AuthCallback } from './pages/auth-callback/auth-callback';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { AccessDenied } from './pages/access-denied/access-denied';
+import { NotFound } from './pages/not-found/not-found';
 import { Catalog } from './pages/catalog/catalog';
 import { Orders } from './pages/orders/orders';
 import { Reports } from './pages/reports/reports';
@@ -44,7 +45,11 @@ export const routes: Routes = [
   {
     path: 'audit',
     component: Audit,
-    canActivate: [authGuard]
+    canActivate: [authGuard, roleGuard],
+    data: {
+      roles: ['ADMIN', 'AUDITOR'],
+      deniedRedirect: '/404'
+    }
   },
   {
     path: 'kafka-admin',
@@ -59,12 +64,16 @@ export const routes: Routes = [
     component: AccessDenied
   },
   {
+    path: '404',
+    component: NotFound
+  },
+  {
     path: '',
     redirectTo: 'dashboard',
     pathMatch: 'full'
   },
   {
     path: '**',
-    redirectTo: 'dashboard'
+    component: NotFound
   }
 ];

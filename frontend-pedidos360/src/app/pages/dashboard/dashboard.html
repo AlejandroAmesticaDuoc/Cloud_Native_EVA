@@ -135,33 +135,34 @@
 
 
       <!-- AUDITORÍA -->
+      @if (user()?.roles?.includes('ADMIN') || user()?.roles?.includes('AUDITOR')) {
+        <a
+          routerLink="/audit"
+          class="module-card">
 
-      <a
-        routerLink="/audit"
-        class="module-card">
-
-        <div class="module-icon audit-icon">
-          🛡️
-        </div>
-
-        <div class="module-content">
-          <div class="module-title">
-            <h3>Auditoría</h3>
-            <span class="available-badge">Disponible</span>
+          <div class="module-icon audit-icon">
+            🛡️
           </div>
 
-          <p>
-            Revisa eventos, acciones realizadas y trazabilidad
-            completa de las operaciones.
-          </p>
+          <div class="module-content">
+            <div class="module-title">
+              <h3>Auditoría</h3>
+              <span class="available-badge">Disponible</span>
+            </div>
 
-          <div class="module-footer">
-            <span>ms-pedidos360-audit</span>
-            <strong>→</strong>
+            <p>
+              Revisa eventos, acciones realizadas y trazabilidad
+              completa de las operaciones.
+            </p>
+
+            <div class="module-footer">
+              <span>ms-pedidos360-audit</span>
+              <strong>→</strong>
+            </div>
           </div>
-        </div>
 
-      </a>
+        </a>
+      }
 
 
       <!-- KAFKA ADMIN -->
