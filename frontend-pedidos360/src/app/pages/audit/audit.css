@@ -139,3 +139,25 @@ th {
   border-color: #fecaca;
   color: #b91c1c;
 }
+
+.telemetry-section { margin-bottom: 2rem; }
+.telemetry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: .5rem; }
+.telemetry-header h2, .section-title { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin: 0 0 .75rem; }
+.live-pill { background: #dcfce7; color: #166534; font-size: .78rem; font-weight: 600; padding: .3rem .75rem; border-radius: 999px; }
+.status-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.status-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgba(15,23,42,.04); }
+.status-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem; }
+.status-card p { margin: 0; color: #475569; font-size: .9rem; }
+.health-badge { font-size: .75rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; }
+.health-badge.online { background: #dcfce7; color: #15803d; }
+.health-badge.offline { background: #fee2e2; color: #b91c1c; }
+.telemetry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1rem; }
+.compact-card { margin-bottom: 0; }
+.card-subheader { padding: .85rem 1rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+.card-subheader h3 { margin: 0; font-size: .95rem; color: #1e293b; }
+.dlq-row { background: #fef2f2; }
+.dlq-badge { background: #fee2e2; color: #b91c1c; font-weight: 700; font-size: .72rem; padding: .15rem .5rem; border-radius: 6px; }
+.queue-badge { background: #e0f2fe; color: #0369a1; font-weight: 600; font-size: .72rem; padding: .15rem .5rem; border-radius: 6px; }
+.empty-cell { text-align: center; color: #64748b; padding: 1rem; }
+.consumer-groups-box { padding: .75rem 1rem; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: .85rem; }
+.cg-chip { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: .2rem .65rem; font-family: monospace; font-size: .78rem; }

@@ -150,7 +150,8 @@ public class SecurityConfig {
                                 "AUDITOR"
                         ))
 
-                        .requestMatchers("/api/v1/kafka-admin/**").hasAuthority(REQUIRED_SCOPE)
+                        .requestMatchers("/api/v1/kafka-admin/**").access(scopeAndAnyRole("ADMIN", "AUDITOR"))
+                        .requestMatchers("/api/v1/mq-admin/**").access(scopeAndAnyRole("ADMIN", "AUDITOR"))
 
                         .anyRequest().denyAll()
                 )

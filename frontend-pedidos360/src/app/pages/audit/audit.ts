@@ -1,7 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { catchError, forkJoin, of } from 'rxjs';
 
 import { AuditApiService } from '../../core/services/audit-api.service';
 import { AuditRecord } from '../../core/models/audit.model';
@@ -12,8 +14,10 @@ import { AuditRecord } from '../../core/models/audit.model';
   templateUrl: './audit.html',
   styleUrl: './audit.css'
 })
-export class Audit implements OnInit {
+export class Audit implements OnInit, OnDestroy {
   private readonly auditApi = inject(AuditApiService);
+  private readonly http = inject(HttpClient);
+  private refreshTimer: ReturnType<typeof setInterval> | null = null;
 
   records = signal<AuditRecord[]>([]);
   nextAfterId = signal<number | null>(null);
@@ -22,8 +26,61 @@ export class Audit implements OnInit {
   loadingMore = signal(false);
   error = signal('');
 
+  // Telemetría en tiempo real
+  lastTelemetrySync = signal<Date | null>(null);
+  mqAdminOnline = signal(false);
+  kafkaAdminOnline = signal(false);
+  rabbitQueues = signal<any[]>([]);
+  rabbitDlqs = signal<any[]>([]);
+  kafkaTopics = signal<any[]>([]);
+  kafkaConsumerGroups = signal<any[]>([]);
+
   ngOnInit(): void {
     this.loadEvents(true);
+    this.loadRealtimeTelemetry();
+    this.refreshTimer = setInterval(() => {
+      this.loadRealtimeTelemetry();
+    }, 5000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+    }
+  }
+
+  loadRealtimeTelemetry(): void {
+    forkJoin({
+      queues: this.http.get<any>('/api/v1/mq-admin/queues').pipe(catchError(() => of(null))),
+      dlqs: this.http.get<any>('/api/v1/mq-admin/dead-letter-queues').pipe(catchError(() => of(null))),
+      topics: this.http.get<any>('/api/v1/kafka-admin/topics').pipe(catchError(() => of(null))),
+      groups: this.http.get<any>('/api/v1/kafka-admin/consumer-groups').pipe(catchError(() => of(null)))
+    }).subscribe(({ queues, dlqs, topics, groups }) => {
+      this.mqAdminOnline.set(queues !== null || dlqs !== null);
+      this.kafkaAdminOnline.set(topics !== null || groups !== null);
+
+      this.rabbitQueues.set(this.toArray(queues));
+      this.rabbitDlqs.set(this.toArray(dlqs));
+      this.kafkaTopics.set(this.toArray(topics));
+      this.kafkaConsumerGroups.set(this.toArray(groups));
+      this.lastTelemetrySync.set(new Date());
+    });
+  }
+
+  private toArray(payload: any): any[] {
+    if (!payload) return [];
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload.items)) return payload.items;
+    if (Array.isArray(payload.queues)) return payload.queues;
+    if (Array.isArray(payload.topics)) return payload.topics;
+    if (Array.isArray(payload.groups)) return payload.groups;
+    if (Array.isArray(payload.consumerGroups)) return payload.consumerGroups;
+    return [];
+  }
+
+  refreshAll(): void {
+    this.loadEvents(true);
+    this.loadRealtimeTelemetry();
   }
 
   loadEvents(reset = true): void {

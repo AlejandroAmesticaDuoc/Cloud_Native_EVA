@@ -3,7 +3,7 @@
     <div>
       <a routerLink="/dashboard" class="back-link">← Volver al Dashboard</a>
       <h1>Auditoría y Trazabilidad</h1>
-      <p>Registro inmutable de eventos y cambios de estado en Pedidos360</p>
+      <p>Registro inmutable de eventos y monitoreo en tiempo real de RabbitMQ (DLQ) y Apache Kafka</p>
     </div>
 
     <div class="filter-bar">
@@ -16,11 +16,136 @@
         (keyup.enter)="loadEvents(true)"
       />
       <button type="button" (click)="loadEvents(true)">Buscar</button>
+      <button type="button" class="secondary-btn" (click)="refreshAll()">↻ Actualizar todo</button>
       @if (orderIdFilter()) {
         <button type="button" class="secondary-btn" (click)="clearFilter()">Limpiar</button>
       }
     </div>
   </div>
+
+  <!-- ESTADO EN TIEMPO REAL DE MICROSERVICIOS ADMINISTRADORES -->
+  <section class="telemetry-section">
+    <div class="telemetry-header">
+      <h2>📡 Monitoreo de Mensajería y Brokers en Tiempo Real</h2>
+      <span class="live-pill">
+        ● EN VIVO (5s)
+        @if (lastTelemetrySync(); as sync) {
+          · Última lectura: {{ sync | date:'HH:mm:ss' }}
+        }
+      </span>
+    </div>
+
+    <div class="status-cards">
+      <div class="status-card">
+        <div class="status-card-top">
+          <strong>ms-pedidos360-mq-admin</strong>
+          <span class="health-badge" [class.online]="mqAdminOnline()" [class.offline]="!mqAdminOnline()">
+            {{ mqAdminOnline() ? 'ONLINE · :8086' : 'SIN CONEXIÓN' }}
+          </span>
+        </div>
+        <p>Colas activas: <strong>{{ rabbitQueues().length }}</strong> · Colas DLQ: <strong>{{ rabbitDlqs().length }}</strong></p>
+      </div>
+
+      <div class="status-card">
+        <div class="status-card-top">
+          <strong>ms-pedidos360-kafka-admin</strong>
+          <span class="health-badge" [class.online]="kafkaAdminOnline()" [class.offline]="!kafkaAdminOnline()">
+            {{ kafkaAdminOnline() ? 'ONLINE · :8087' : 'SIN CONEXIÓN' }}
+          </span>
+        </div>
+        <p>Tópicos activos: <strong>{{ kafkaTopics().length }}</strong> · Consumer Groups: <strong>{{ kafkaConsumerGroups().length }}</strong></p>
+      </div>
+    </div>
+
+    <div class="telemetry-grid">
+      <!-- COLAS RABBITMQ Y DLQ -->
+      <div class="table-card compact-card">
+        <div class="card-subheader">
+          <h3>🐇 Colas RabbitMQ y Dead Letter Queues (DLQ)</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Cola</th>
+              <th>Tipo</th>
+              <th>Listos</th>
+              <th>Sin ACK</th>
+              <th>Total</th>
+              <th>Consumidores</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (q of rabbitQueues(); track q.name) {
+              <tr [class.dlq-row]="(q.name || '').toLowerCase().includes('dlq')">
+                <td class="mono">{{ q.name }}</td>
+                <td>
+                  @if ((q.name || '').toLowerCase().includes('dlq')) {
+                    <span class="dlq-badge">DLQ</span>
+                  } @else {
+                    <span class="queue-badge">COLA</span>
+                  }
+                </td>
+                <td>{{ q.messagesReady ?? q.messages_ready ?? 0 }}</td>
+                <td>{{ q.messagesUnacknowledged ?? q.messages_unacknowledged ?? 0 }}</td>
+                <td><strong>{{ q.messages ?? q.messageCount ?? 0 }}</strong></td>
+                <td>{{ q.consumers ?? q.consumerCount ?? 0 }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-cell">Sin datos de colas disponibles desde mq-admin.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TÓPICOS Y CONSUMIDORES KAFKA -->
+      <div class="table-card compact-card">
+        <div class="card-subheader">
+          <h3>⚡ Tópicos y Consumo en Apache Kafka</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tópico</th>
+              <th>Particiones</th>
+              <th>Réplicas</th>
+              <th>Mensajes / Offset</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of kafkaTopics(); track t.name || t) {
+              <tr>
+                <td class="mono">{{ t.name || t }}</td>
+                <td>{{ t.partitions?.length ?? t.partitionCount ?? '-' }}</td>
+                <td>{{ t.replicationFactor ?? '-' }}</td>
+                <td><strong>{{ t.totalMessages ?? t.messageCount ?? 'Activo' }}</strong></td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty-cell">Sin tópicos reportados desde kafka-admin.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (kafkaConsumerGroups().length > 0) {
+          <div class="consumer-groups-box">
+            <strong>Consumer Groups activos:</strong>
+            @for (cg of kafkaConsumerGroups(); track cg.groupId || cg.name || cg) {
+              <span class="cg-chip">
+                {{ cg.groupId || cg.name || cg }}
+                @if (cg.state) { ({{ cg.state }}) }
+              </span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORIAL INMUTABLE DE EVENTOS -->
+  <h2 class="section-title">📜 Historial Inmutable de Eventos (ms-pedidos360-audit)</h2>
 
   @if (loading()) {
     <div class="state-box">Cargando registros de auditoría...</div>
