@@ -1,8 +1,3 @@
-# RabbitMQ (broker de mensajería de Pedidos360) + mq-admin (administrador REST de colas, exchanges,
-# bindings y DLQ). Se puede levantar solo:
-#   docker compose --env-file .env -f compose.rabbitmq.yml up -d --build
-# En la solución completa va antes de compose.notify.yml; el orden de todos los archivos está en
-# docs/RABBITMQ.md. La topología (exchanges, colas, DLQ y bindings) la declara cada microservicio.
 name: pedidos360-local
 
 services:
@@ -13,12 +8,41 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?Define RABBITMQ_USERNAME}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Define RABBITMQ_PASSWORD}
       RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-pedidos360}
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:-pedidos360_cluster_cookie_2026}
     ports:
-      # Disponibles solo en este computador, no en todas las interfaces de red.
-      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
-      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+      - "0.0.0.0:5672:5672"
+      - "0.0.0.0:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  rabbitmq-2:
+    image: rabbitmq:4.3.5-management-alpine
+    hostname: pedidos360-rabbitmq-2
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:-pedidos360_cluster_cookie_2026}
+    command: >
+      sh -c "docker-entrypoint.sh rabbitmq-server -detached &&
+             sleep 8 &&
+             rabbitmqctl wait /var/lib/rabbitmq/mnesia/rabbit@pedidos360-rabbitmq-2.pid &&
+             rabbitmqctl stop_app &&
+             rabbitmqctl reset &&
+             rabbitmqctl join_cluster rabbit@pedidos360-rabbitmq &&
+             rabbitmqctl start_app &&
+             tail -f /dev/null"
+    ports:
+      - "0.0.0.0:5673:5672"
+      - "0.0.0.0:15673:15672"
+    volumes:
+      - rabbitmq_data_2:/var/lib/rabbitmq
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 5s
@@ -51,3 +75,4 @@ services:
 
 volumes:
   rabbitmq_data:
+  rabbitmq_data_2:
