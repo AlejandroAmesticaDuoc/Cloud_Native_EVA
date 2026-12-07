@@ -117,7 +117,7 @@
             @for (t of kafkaTopics(); track t.name || t) {
               <tr>
                 <td class="mono">{{ t.name || t }}</td>
-                <td>{{ t.partitions?.length ?? t.partitionCount ?? '-' }}</td>
+                <td>{{ t.partitions ?? t.partitionCount ?? '-' }}</td>
                 <td>{{ t.replicationFactor ?? '-' }}</td>
                 <td><strong>{{ t.totalMessages ?? t.messageCount ?? 'Activo' }}</strong></td>
               </tr>
