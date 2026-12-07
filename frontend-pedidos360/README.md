@@ -1,59 +1,13 @@
-# AngularFront360
+# Pedidos360 — Frontend Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.8.
+Aplicación web SPA desarrollada en Angular con autenticación OAuth2 / OpenID Connect mediante **Microsoft Entra ID (MSAL)** y control de acceso basado en roles (`ADMIN`, `OPERADOR`, `CLIENTE`, `AUDITOR`).
 
-## Development server
+## URLs y Puertos
+* **URL Pública (Ngrok):** `https://debating-shininess-manned.ngrok-free.dev`
+* **Desarrollo local (`ng serve`):** `http://localhost:4200`
+* **Contenedor Nginx Producción (`pedidos360-frontend`):** Puertos `80` (HTTP) y `443` (HTTPS), con proxy inverso `/api/` hacia `http://bff:8080`.
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Comandos de Compilación y Ejecución
+* **Desarrollo local:** `npm install && npx ng serve`
+* **Compilación producción:** `npm ci && npx ng build --configuration production`
+* **Contenedor Docker:** `docker build -t pedidos360-frontend . && docker run -d --name pedidos360-frontend --network apps_default -p 80:80 -p 443:443 pedidos360-frontend`
