@@ -16,9 +16,9 @@ Para evaluar el flujo de autenticación OAuth2/OIDC y el control de acceso basad
 | Rol | Usuario / Correo | Contraseña | Permisos |
 | :--- | :--- | :--- | :--- |
 | **`ADMIN`** | `Prueba1@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.20260` | Acceso completo (Catálogo, Pedidos, Reportes, Auditoría, Kafka y RabbitMQ) |
-| **`Cliente`** | `Prueba2@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.2026` | Creación y seguimiento de pedidos propios (sin acceso a Auditoría) |
+| **`Cliente`** | `Prueba2@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.20260` | Creación y seguimiento de pedidos propios (sin acceso a Auditoría) |
 | **`Auditor`** | `Prueba3@cristopherbarrueto3gmail.onmicrosoft.com` | `Duoc.20260` | Consulta de trazabilidad y eventos inmutables de auditoría |
-
+Como arvertencia profesor le va a pedir que agrege la cuenta a autenticador por las nuevas politicas de seguridad de microsoft 
 ## Tabla de Servicios y Puertos
 
 | Nodo / Instancia | Servicio / Contenedor | Puerto(s) | Descripción |
