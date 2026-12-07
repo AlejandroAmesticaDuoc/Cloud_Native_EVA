@@ -41,6 +41,7 @@ public class SecurityConfig {
                                 "/v3/api-docs.yaml", "/swagger-ui.html", "/swagger-ui/**")
                         .access((authentication, context) -> new AuthorizationDecision(docsEnabled))
                         // Administrar el broker es una tarea exclusiva de ADMIN con el scope de la API.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/mq-admin/**").access(scopeAndRole("ADMIN", "AUDITOR"))
                         .requestMatchers("/api/v1/mq-admin/**").access(scopeAndRole("ADMIN"))
                         .anyRequest().denyAll())
                 .exceptionHandling(errorsConfig -> errorsConfig.authenticationEntryPoint(errors).accessDeniedHandler(errors))
